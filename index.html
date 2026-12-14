@@ -30497,10 +30497,10 @@ async function start(){
     conv = await ElevenLabsClient.Conversation.startSession({
       agentId: AGENT_ID,
       connectionType: 'websocket',
-      overrides: { agent: { firstMessage: `${saludo}, señor. Alfred a su servicio. ¿En qué puedo ayudarle?` } },
+      dynamicVariables: { saludo },
       onConnect: () => { state='listening'; setStatus('Le escucho, señor', true); $('mute').disabled=false;
         $('talk').disabled=false; $('talk').textContent='Terminar'; $('talk').classList.add('end'); },
-      onDisconnect: () => end(true),
+      onDisconnect: (d) => { if (d && d.reason === 'error') $('err').textContent = 'Se ha cortado la conexión: ' + (d.message || 'error del servidor'); end(true); },
       onModeChange: ({mode}) => { if (!conv) return; state = mode==='speaking' ? 'speaking' : 'listening';
         setStatus(mode==='speaking' ? 'Alfred habla' : 'Le escucho, señor', true); },
       onMessage: (m) => log(m.message, m.role || (m.source==='ai'?'agent':'user')),
